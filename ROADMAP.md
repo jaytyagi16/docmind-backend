@@ -14,7 +14,7 @@ question -> embedding -> closest chunks -> Claude -> answer + page numbers
 | 3 | Embed the chunks | LangChain `Embeddings`, Voyage | Done |
 | 4 | Save them in pgvector | PostgreSQL, vectors, transactions | Done |
 | 5 | Search | Vector search in SQL, LangChain vector stores | Done |
-| 6 | Answers with page citations | LangChain chat models and prompts, Claude | |
+| 6 | Answers with page citations | LangChain chat models and messages, Claude citations | Done |
 | 7 | API | FastAPI around the pipeline | |
 | 8 | React page, in the `docmind-frontend` repository | Calling the API | |
 | 9 | Evaluation | Measuring search and answers, tuning chunk size | |
@@ -32,6 +32,7 @@ Run these from the `docmind-backend` folder.
 .venv/bin/python -m scripts.step4_save
 .venv/bin/python -m scripts.step5_search "What can I spend on a hotel in Berlin?"
 .venv/bin/python -m scripts.step5_langchain "What can I spend on a hotel in Berlin?"
+.venv/bin/python -m scripts.step6_ask "What can I spend on a hotel in Berlin?"
 ```
 
 ## Questions to answer in your own words
@@ -41,3 +42,4 @@ Run these from the `docmind-backend` folder.
 3. Why must the question and the chunks use the same embedding model?
 4. Why are all chunks of a PDF saved in one transaction?
 5. Why does finding a close chunk not mean that the answer is in it?
+6. Why does the app look up the page number itself instead of asking Claude for it?

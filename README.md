@@ -3,7 +3,7 @@
 FastAPI service that answers questions about PDFs and cites the page each answer came from.
 The React interface lives in a separate repository, `docmind-frontend`.
 
-**Status:** PDFs can be indexed and searched. Answers and the API are not built yet.
+**Status:** PDFs can be indexed, and questions get answers with page citations. The API is not built yet.
 
 - [Design](docs/LLD.md)
 - [Learning roadmap](ROADMAP.md)
@@ -19,11 +19,11 @@ cp -n .env.example .env
 docker compose up -d --wait
 ```
 
-Add your Voyage API key to `.env`, then index the sample PDF and search it:
+Add your Voyage and Claude API keys to `.env`, then index the sample PDF and ask a question:
 
 ```bash
 .venv/bin/python -m scripts.step4_save
-.venv/bin/python -m scripts.step5_search "How many vacation days do I get?"
+.venv/bin/python -m scripts.step6_ask "How many vacation days do I get?"
 ```
 
 Run the tests, which use a separate database and make no paid calls:
