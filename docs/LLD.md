@@ -124,7 +124,7 @@ class SearchHit:
 | `loader.py` | `load_pdf(path) -> list[Document]` |
 | `vision.py` | `describe_image(png) -> str`, `transcribe_page(png) -> str` |
 | `chunker.py` | `chunk_documents(documents, size, overlap) -> list[Document]`, `split_table(markdown, size) -> list[str]` |
-| `embeddings.py` | `embed_documents(texts) -> list[list[float]]`, `embed_query(text) -> list[float]` |
+| `embeddings.py` | `get_embeddings() -> Embeddings`, which has LangChain's `embed_documents(texts)` and `embed_query(text)` |
 | `store.py` | `create_document`, `save_chunks`, `mark_failed`, `list_documents`, `delete_document`, `search(vector, k, document_ids)` |
 | `ingestion.py` | `ingest(document_id, path) -> None` |
 | `qa.py` | `answer(question, document_ids, k) -> Answer` |

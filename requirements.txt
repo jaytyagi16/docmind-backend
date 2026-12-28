@@ -6,6 +6,8 @@ chromadb==1.5.9
 fastembed==0.10.0
 pdfplumber==0.11.11
 fpdf2==2.9.0
+langchain-voyageai==0.4.1
+tenacity==9.2.1
 pytest==9.2.0
 # Stage 2: answers with Claude
 langchain-anthropic==1.9.3
