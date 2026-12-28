@@ -45,9 +45,9 @@ docmind-backend/
   app/
     config.py            settings read from .env
     models.py            data classes and API schemas
-    loader.py            PDF -> page elements
+    loader.py            PDF -> LangChain Documents
     vision.py            image -> text, using Claude
-    chunker.py           page elements -> chunks
+    chunker.py           Documents -> chunks
     embeddings.py        Voyage client
     store.py             all database access
     ingestion.py         runs the indexing steps in order
@@ -103,14 +103,10 @@ That index is approximate, so rerun the evaluation after adding it.
 
 ## 5. Data classes
 
-```python
-@dataclass
-class Element:              # one piece of a page, before chunking
-    type: Literal["text", "table", "image"]
-    page: int
-    content: str            # plain text, Markdown table or image description
-    heading: str | None
+The loader returns LangChain `Document` objects, one per page of text and one per table. Their
+metadata holds `source`, `page` and `type` (`text`, `table` or `image`), and later `heading`.
 
+```python
 @dataclass
 class Chunk:
     index: int
@@ -132,9 +128,9 @@ class SearchHit:
 
 | Module | Main functions |
 |---|---|
-| `loader.py` | `load_pdf(path) -> list[Element]` |
+| `loader.py` | `load_pdf(path) -> list[Document]` |
 | `vision.py` | `describe_image(png) -> str`, `transcribe_page(png) -> str` |
-| `chunker.py` | `chunk_elements(elements, size, overlap) -> list[Chunk]`, `split_table(markdown, size) -> list[str]` |
+| `chunker.py` | `chunk_documents(documents, size, overlap) -> list[Chunk]`, `split_table(markdown, size) -> list[str]` |
 | `embeddings.py` | `embed_documents(texts) -> list[list[float]]`, `embed_query(text) -> list[float]` |
 | `store.py` | `create_document`, `save_chunks`, `mark_failed`, `list_documents`, `delete_document`, `search(vector, k, document_ids)` |
 | `ingestion.py` | `ingest(document_id, path) -> None` |

@@ -2,7 +2,8 @@
 import sys
 
 from app.embeddings import LocalEmbeddings
-from app.ingest import load_pdf, split_pages
+from app.ingest import split_pages
+from app.loader import load_pdf
 from app.store import index_chunks, open_store, search
 
 question = sys.argv[1] if len(sys.argv) > 1 else "How many vacation days do I get?"

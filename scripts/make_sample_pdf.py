@@ -29,6 +29,14 @@ PAGES = [
     ]),
 ]
 
+TRAVEL_LIMITS = [
+    ("City", "Hotel per night", "Meals per day"),
+    ("London", "240 dollars", "75 dollars"),
+    ("Berlin", "190 dollars", "65 dollars"),
+    ("Mumbai", "150 dollars", "50 dollars"),
+    ("New York", "280 dollars", "85 dollars"),
+]
+
 pdf = FPDF()
 for title, paragraphs in PAGES:
     pdf.add_page()
@@ -38,5 +46,20 @@ for title, paragraphs in PAGES:
     for paragraph in paragraphs:
         pdf.multi_cell(0, 7, paragraph, new_x="LMARGIN", new_y="NEXT")
         pdf.ln(4)
+
+pdf.add_page()
+pdf.set_font("Helvetica", "B", 18)
+pdf.cell(0, 12, "City Limits", new_x="LMARGIN", new_y="NEXT")
+pdf.set_font("Helvetica", size=12)
+pdf.multi_cell(0, 7, "These cities have their own limits, which replace the standard ones.", new_x="LMARGIN", new_y="NEXT")
+pdf.ln(4)
+with pdf.table() as table:
+    for cells in TRAVEL_LIMITS:
+        row = table.row()
+        for cell in cells:
+            row.cell(cell)
+pdf.ln(4)
+pdf.multi_cell(0, 7, "Ask the finance team about any city that is not listed.", new_x="LMARGIN", new_y="NEXT")
+
 pdf.output("data/handbook.pdf")
 print("Wrote data/handbook.pdf")

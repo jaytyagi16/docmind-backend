@@ -1,7 +1,8 @@
 import pytest
 
 from app.embeddings import LocalEmbeddings
-from app.ingest import load_pdf, split_pages
+from app.ingest import split_pages
+from app.loader import load_pdf
 from app.store import index_chunks, open_store, search
 
 
@@ -20,7 +21,7 @@ def store(pages, tmp_path_factory):
 def test_chunks_respect_size_and_keep_page(pages):
     chunks = split_pages(pages, chunk_size=300, chunk_overlap=50)
     assert all(len(c.page_content) <= 300 for c in chunks)
-    assert {c.metadata["page"] for c in chunks} == {1, 2, 3, 4, 5}
+    assert {c.metadata["page"] for c in chunks} == {1, 2, 3, 4, 5, 6}
 
 
 def test_reindexing_replaces_old_chunks(store, pages):
@@ -32,7 +33,7 @@ def test_reindexing_replaces_old_chunks(store, pages):
 
 @pytest.mark.parametrize("question, page", [
     ("How many vacation days do I get?", 2),
-    ("What is the hotel budget per night?", 3),
+    ("Which flights must be booked in economy class?", 3),
     ("My laptop was stolen, what should I do?", 4),
     ("How much notice does a manager give?", 5),
 ])
