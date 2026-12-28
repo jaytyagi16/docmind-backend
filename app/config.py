@@ -10,3 +10,4 @@ load_dotenv(Path(__file__).parent.parent / ".env")
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://docmind:docmind@localhost:5432/docmind")
 VOYAGE_MODEL = os.getenv("VOYAGE_MODEL", "voyage-4")
 EMBEDDING_SIZE = 1024  # numbers per embedding; the database column must match
+TOP_K = int(os.getenv("TOP_K", "4"))  # chunks to find for each question

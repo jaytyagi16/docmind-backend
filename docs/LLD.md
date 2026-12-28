@@ -2,7 +2,7 @@
 
 DocMind answers questions about uploaded PDFs and cites the page each answer came from.
 
-**Status:** loading, chunking, embedding and saving are built. The rest is proposed.
+**Status:** loading, chunking, embedding, saving and search are built. The rest is proposed.
 [ROADMAP.md](../ROADMAP.md) tracks progress.
 
 ## 1. Scope
@@ -50,6 +50,7 @@ docmind-backend/
     chunker.py           Documents -> chunks
     embeddings.py        Voyage client
     store.py             all database access
+    search.py            question -> closest chunks
     ingestion.py         runs the indexing steps in order
     qa.py                runs the question steps in order
     main.py              FastAPI routes
@@ -107,15 +108,8 @@ The loader returns LangChain `Document` objects, one per page of text and one pe
 metadata holds `source`, `page` and `type` (`text`, `table` or `image`), and later `heading`.
 The chunker returns smaller `Document` objects with the same metadata plus `chunk_index`.
 
-```python
-@dataclass
-class SearchHit:
-    chunk_id: UUID
-    document_id: UUID
-    filename: str
-    chunk: Document
-    distance: float         # cosine distance, lower is closer
-```
+Search returns `Document` objects too. Their `id` is the chunk id, and their metadata holds
+`document_id`, `source`, `page`, `type` and `distance`.
 
 ## 6. Modules
 
@@ -125,7 +119,8 @@ class SearchHit:
 | `vision.py` | `describe_image(png) -> str`, `transcribe_page(png) -> str` |
 | `chunker.py` | `chunk_documents(documents, size, overlap) -> list[Document]`, `split_table(markdown, size) -> list[str]` |
 | `embeddings.py` | `get_embeddings() -> Embeddings`, which has LangChain's `embed_documents(texts)` and `embed_query(text)` |
-| `store.py` | `create_tables`, `find_document`, `start_document`, `save_chunks`, `mark_failed`, `list_documents`, `delete_document`, `search(vector, k, document_ids)` |
+| `store.py` | `create_tables`, `find_document`, `start_document`, `save_chunks`, `mark_failed`, `list_documents`, `delete_document`, `closest_chunks(vector, k, document_ids)` |
+| `search.py` | `search(question, embeddings, k, document_ids) -> list[Document]` |
 | `ingestion.py` | `ingest(path, embeddings) -> (document_id, is_new)` |
 | `qa.py` | `answer(question, document_ids, k) -> Answer` |
 
@@ -184,9 +179,9 @@ Each hit is sent to Claude as a `search_result` block with citations turned on:
 ```python
 {
     "type": "search_result",
-    "source": str(hit.chunk_id),
-    "title": f"{hit.filename}, page {hit.chunk.metadata['page']}",
-    "content": [{"type": "text", "text": hit.chunk.page_content}],
+    "source": hit.id,
+    "title": f"{hit.metadata['source']}, page {hit.metadata['page']}",
+    "content": [{"type": "text", "text": hit.page_content}],
     "citations": {"enabled": True},
 }
 ```
@@ -373,7 +368,8 @@ question is worth 5 points, so treat small differences as noise.
 ## 13. To confirm while building
 
 1. `langchain-postgres` accepts the `chunks` table, but saves each row in its own transaction. Saving
-   therefore uses plain SQL. Whether to search through it is decided when search is built.
+   therefore uses plain SQL. Its search gives the same results as ours, but cannot join the
+   `documents` table for the file name and status, so search uses plain SQL too.
 2. Whether `ChatAnthropic` passes `search_result` blocks and citations through unchanged. If not,
    `qa.py` calls the Anthropic SDK directly.
 3. Voyage's rate limits for an account without a payment method.

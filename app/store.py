@@ -74,6 +74,45 @@ def save_chunks(
         )
 
 
+def closest_chunks(
+    vector: list[float], k: int, document_ids: list[UUID] | None = None
+) -> list[Document]:
+    """Return the k chunks closest to the vector, closest first.
+
+    `<=>` is pgvector's cosine distance: 0 means the same direction, so lower is closer.
+    document_ids limits the search to those PDFs; None searches all of them.
+    """
+    with connect() as db:
+        rows = db.execute(
+            """
+            SELECT c.id, c.document_id, d.filename, c.page, c.type, c.content,
+                   c.embedding <=> %(vector)s::vector AS distance
+            FROM chunks c
+            JOIN documents d ON d.id = c.document_id
+            WHERE d.status = 'ready'
+              AND (%(ids)s::uuid[] IS NULL OR c.document_id = ANY(%(ids)s::uuid[]))
+            ORDER BY distance
+            LIMIT %(k)s
+            """,
+            {"vector": str(vector), "ids": document_ids, "k": k},
+        ).fetchall()
+
+    return [
+        Document(
+            id=str(row["id"]),
+            page_content=row["content"],
+            metadata={
+                "document_id": row["document_id"],
+                "source": row["filename"],
+                "page": row["page"],
+                "type": row["type"],
+                "distance": row["distance"],
+            },
+        )
+        for row in rows
+    ]
+
+
 def mark_failed(document_id: UUID, error: str) -> None:
     with connect() as db:
         db.execute(

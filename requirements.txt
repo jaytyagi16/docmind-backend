@@ -8,7 +8,6 @@ tenacity==9.2.1
 python-dotenv==1.2.4
 # Database
 psycopg[binary]==3.3.11
-langchain-postgres==0.0.19
 # Answers with Claude
 langchain-anthropic==1.9.3
 # API
@@ -18,3 +17,4 @@ python-multipart==0.0.37
 # Development
 pytest==9.2.0
 fpdf2==2.9.0
+langchain-postgres==0.0.19  # only for scripts/step5_langchain.py

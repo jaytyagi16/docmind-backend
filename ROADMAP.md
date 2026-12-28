@@ -13,7 +13,7 @@ question -> embedding -> closest chunks -> Claude -> answer + page numbers
 | 2 | Split it into chunks | LangChain text splitters | Done |
 | 3 | Embed the chunks | LangChain `Embeddings`, Voyage | Done |
 | 4 | Save them in pgvector | PostgreSQL, vectors, transactions | Done |
-| 5 | Search | Vector search in SQL, LangChain vector stores | |
+| 5 | Search | Vector search in SQL, LangChain vector stores | Done |
 | 6 | Answers with page citations | LangChain chat models and prompts, Claude | |
 | 7 | API | FastAPI around the pipeline | |
 | 8 | React page, in the `docmind-frontend` repository | Calling the API | |
@@ -30,6 +30,8 @@ Run these from the `docmind-backend` folder.
 .venv/bin/python -m scripts.step2_chunk 200
 .venv/bin/python -m scripts.step3_embed "How many vacation days do I get?"
 .venv/bin/python -m scripts.step4_save
+.venv/bin/python -m scripts.step5_search "What can I spend on a hotel in Berlin?"
+.venv/bin/python -m scripts.step5_langchain "What can I spend on a hotel in Berlin?"
 ```
 
 ## Questions to answer in your own words
