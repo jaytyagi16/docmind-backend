@@ -1,18 +1,20 @@
-# Stage 1: ingest and search
+# Loading and splitting
 langchain-core==1.9.6
 langchain-text-splitters==1.2.0
-langchain-chroma==1.2.0
-chromadb==1.5.9
-fastembed==0.10.0
 pdfplumber==0.11.11
-fpdf2==2.9.0
+# Embeddings and settings
 langchain-voyageai==0.4.1
 tenacity==9.2.1
-pytest==9.2.0
-# Stage 2: answers with Claude
-langchain-anthropic==1.9.3
 python-dotenv==1.2.4
-# Stage 3: API
+# Database
+psycopg[binary]==3.3.11
+langchain-postgres==0.0.19
+# Answers with Claude
+langchain-anthropic==1.9.3
+# API
 fastapi==0.168.4
 uvicorn[standard]==0.58.0
 python-multipart==0.0.37
+# Development
+pytest==9.2.0
+fpdf2==2.9.0

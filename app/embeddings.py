@@ -1,5 +1,4 @@
 """Text -> embeddings (lists of numbers that represent meaning)."""
-from fastembed import TextEmbedding
 from langchain_core.embeddings import Embeddings
 from langchain_voyageai import VoyageAIEmbeddings
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
@@ -34,16 +33,3 @@ class VoyageEmbeddings(VoyageAIEmbeddings):
 def get_embeddings() -> Embeddings:
     """The embedding model DocMind uses. Reads VOYAGE_API_KEY from .env."""
     return VoyageEmbeddings(model=VOYAGE_MODEL, output_dimension=EMBEDDING_SIZE)
-
-
-class LocalEmbeddings(Embeddings):
-    """Old local model. Only stage 1 uses it; step 4 (pgvector) removes it."""
-
-    def __init__(self) -> None:
-        self.model = TextEmbedding("BAAI/bge-small-en-v1.5", cache_dir=".model_cache")
-
-    def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [vector.tolist() for vector in self.model.embed(texts)]
-
-    def embed_query(self, text: str) -> list[float]:
-        return next(iter(self.model.query_embed(text))).tolist()

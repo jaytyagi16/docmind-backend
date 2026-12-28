@@ -15,6 +15,11 @@ def table_to_markdown(rows: list[list[str | None]]) -> str:
     return "\n".join(lines)
 
 
+def count_pages(path: str | Path) -> int:
+    with pdfplumber.open(path) as pdf:
+        return len(pdf.pages)
+
+
 def load_pdf(path: str | Path) -> list[Document]:
     """Return one text Document per page, plus one Document per table."""
     path = Path(path)

@@ -2,8 +2,8 @@
 
 DocMind answers questions about uploaded PDFs and cites the page each answer came from.
 
-**Status:** proposed. The current stage 1 code still uses ChromaDB, `pypdf` and a local embedding
-model. This design replaces those three.
+**Status:** loading, chunking, embedding and saving are built. The rest is proposed.
+[ROADMAP.md](../ROADMAP.md) tracks progress.
 
 ## 1. Scope
 
@@ -125,8 +125,8 @@ class SearchHit:
 | `vision.py` | `describe_image(png) -> str`, `transcribe_page(png) -> str` |
 | `chunker.py` | `chunk_documents(documents, size, overlap) -> list[Document]`, `split_table(markdown, size) -> list[str]` |
 | `embeddings.py` | `get_embeddings() -> Embeddings`, which has LangChain's `embed_documents(texts)` and `embed_query(text)` |
-| `store.py` | `create_document`, `save_chunks`, `mark_failed`, `list_documents`, `delete_document`, `search(vector, k, document_ids)` |
-| `ingestion.py` | `ingest(document_id, path) -> None` |
+| `store.py` | `create_tables`, `find_document`, `start_document`, `save_chunks`, `mark_failed`, `list_documents`, `delete_document`, `search(vector, k, document_ids)` |
+| `ingestion.py` | `ingest(path, embeddings) -> (document_id, is_new)` |
 | `qa.py` | `answer(question, document_ids, k) -> Answer` |
 
 ### 6.1 Loader
@@ -314,7 +314,8 @@ An empty `citations` list means the answer is not backed by the documents. The U
 
 | Variable | Default |
 |---|---|
-| `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY`, `DATABASE_URL` | none, required |
+| `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY` | none, required |
+| `DATABASE_URL` | the local Docker database |
 | `CLAUDE_MODEL` | `claude-opus-5-6` |
 | `VOYAGE_MODEL` | `voyage-4` |
 | `CHUNK_SIZE`, `CHUNK_OVERLAP` | 500, 100 |
@@ -371,8 +372,8 @@ question is worth 5 points, so treat small differences as noise.
 
 ## 13. To confirm while building
 
-1. Whether `langchain-postgres` works with the `chunks` table above. If not, `store.py` uses plain SQL
-   and LangChain is still used for splitting and for calling Claude.
+1. `langchain-postgres` accepts the `chunks` table, but saves each row in its own transaction. Saving
+   therefore uses plain SQL. Whether to search through it is decided when search is built.
 2. Whether `ChatAnthropic` passes `search_result` blocks and citations through unchanged. If not,
    `qa.py` calls the Anthropic SDK directly.
 3. Voyage's rate limits for an account without a payment method.
