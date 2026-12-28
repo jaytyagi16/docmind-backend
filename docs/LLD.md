@@ -3,7 +3,7 @@
 DocMind answers questions about uploaded PDFs and cites the page each answer came from.
 
 **Status:** loading, chunking, embedding, saving, search, answers and the API are built. Images, scanned pages,
-headings, the React app and evaluation are proposed.
+headings and evaluation are proposed. The React app is built.
 [ROADMAP.md](../ROADMAP.md) tracks progress.
 
 ## 1. Scope

@@ -16,7 +16,7 @@ question -> embedding -> closest chunks -> Claude -> answer + page numbers
 | 5 | Search | Vector search in SQL, LangChain vector stores | Done |
 | 6 | Answers with page citations | LangChain chat models and messages, Claude citations | Done |
 | 7 | API | Background tasks, file uploads, CORS, testing an API | Done |
-| 8 | React page, in the `docmind-frontend` repository | Calling the API | |
+| 8 | React page, in the `docmind-frontend` repository | Calling the API | Done |
 | 9 | Evaluation | Measuring search and answers, tuning chunk size | |
 
 The design is in [docs/LLD.md](docs/LLD.md). Setup is in [README.md](README.md).
