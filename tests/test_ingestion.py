@@ -39,7 +39,7 @@ def test_failure_saves_no_chunks_and_can_be_retried(database, fake_embeddings, m
     assert read("SELECT * FROM chunks") == []
     [document] = read("SELECT * FROM documents")
     assert document["status"] == "failed"
-    assert "dimensions" in document["error"]
+    assert "dimensions" not in document["error"]  # internal details stay out of it
 
     monkeypatch.setattr(fake_embeddings, "embed_documents", good)
     document_id, is_new = ingest(PDF, fake_embeddings)

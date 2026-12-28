@@ -3,6 +3,25 @@ from pathlib import Path
 
 import pdfplumber
 from langchain_core.documents import Document
+from pdfplumber.utils.exceptions import PdfminerException
+
+
+class PdfError(Exception):
+    """The PDF cannot be used. The message is written for the user."""
+
+
+def open_pdf(path: str | Path) -> pdfplumber.PDF:
+    try:
+        return pdfplumber.open(path)
+    except PdfminerException as error:
+        if "Password" in str(error):
+            raise PdfError("This PDF is protected with a password.") from error
+        raise PdfError("This file is damaged or is not a PDF.") from error
+
+
+def clean(text: str) -> str:
+    """Remove NUL characters. Some PDFs contain them and PostgreSQL rejects them."""
+    return text.replace("\x00", "").strip()
 
 
 def table_to_markdown(rows: list[list[str | None]]) -> str:
@@ -16,7 +35,7 @@ def table_to_markdown(rows: list[list[str | None]]) -> str:
 
 
 def count_pages(path: str | Path) -> int:
-    with pdfplumber.open(path) as pdf:
+    with open_pdf(path) as pdf:
         return len(pdf.pages)
 
 
@@ -25,7 +44,7 @@ def load_pdf(path: str | Path) -> list[Document]:
     path = Path(path)
     documents = []
 
-    with pdfplumber.open(path) as pdf:
+    with open_pdf(path) as pdf:
         for number, page in enumerate(pdf.pages, start=1):
             tables = []
             rest_of_page = page
@@ -33,11 +52,11 @@ def load_pdf(path: str | Path) -> list[Document]:
                 rows = table.extract()
                 if len(rows) < 2 or len(rows[0]) < 2:
                     continue  # a box drawn around text, not a real table
-                tables.append(table_to_markdown(rows))
+                tables.append(clean(table_to_markdown(rows)))
                 # Cut the table out, so its words are not stored twice.
                 rest_of_page = rest_of_page.outside_bbox(table.bbox)
 
-            text = rest_of_page.extract_text().strip()
+            text = clean(rest_of_page.extract_text())
             if text:
                 documents.append(
                     Document(
@@ -54,5 +73,5 @@ def load_pdf(path: str | Path) -> list[Document]:
                 )
 
     if not documents:
-        raise ValueError(f"No text found in {path.name}. Is it a scanned PDF?")
+        raise PdfError("No text found in this PDF. It may be a scan.")
     return documents

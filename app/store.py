@@ -23,25 +23,59 @@ def create_tables() -> None:
         db.execute(SCHEMA.read_text())
 
 
-def find_document(file_hash: str) -> dict | None:
+DOCUMENT_COLUMNS = "id, filename, page_count, status, error, created_at"
+
+
+def list_documents() -> list[dict]:
+    """All documents, newest first."""
     with connect() as db:
         return db.execute(
-            "SELECT id, filename, status FROM documents WHERE file_hash = %s", [file_hash]
+            f"SELECT {DOCUMENT_COLUMNS} FROM documents ORDER BY created_at DESC"
+        ).fetchall()
+
+
+def get_document(document_id: UUID) -> dict | None:
+    with connect() as db:
+        return db.execute(
+            f"SELECT {DOCUMENT_COLUMNS} FROM documents WHERE id = %s", [document_id]
         ).fetchone()
 
 
-def start_document(filename: str, file_hash: str) -> UUID:
-    """Add a document with status 'processing', or restart one that did not finish."""
+def start_document(filename: str, file_hash: str) -> tuple[UUID, bool]:
+    """Register a PDF. Returns its id, and True if it now needs to be indexed.
+
+    A new or failed PDF becomes 'processing'. One that is already processing or
+    ready is left alone, so two uploads of the same file never index it twice.
+    """
     with connect() as db:
-        row = db.execute(
+        started = db.execute(
             """
             INSERT INTO documents (filename, file_hash) VALUES (%s, %s)
-            ON CONFLICT (file_hash) DO UPDATE SET status = 'processing', error = NULL
+            ON CONFLICT (file_hash) DO UPDATE
+                SET status = 'processing', error = NULL, filename = EXCLUDED.filename
+                WHERE documents.status = 'failed'
             RETURNING id
             """,
             [filename, file_hash],
         ).fetchone()
-        return row["id"]
+        if started:
+            return started["id"], True
+        existing = db.execute(
+            "SELECT id FROM documents WHERE file_hash = %s", [file_hash]
+        ).fetchone()
+        return existing["id"], False
+
+
+def fail_unfinished() -> None:
+    """Mark documents that were still processing when the server stopped."""
+    with connect() as db:
+        db.execute(
+            """
+            UPDATE documents SET status = 'failed',
+                error = 'Indexing was interrupted. Upload the file again.'
+            WHERE status = 'processing'
+            """
+        )
 
 
 def save_chunks(
@@ -121,7 +155,9 @@ def mark_failed(document_id: UUID, error: str) -> None:
         )
 
 
-def delete_document(document_id: UUID) -> None:
-    """Delete a document. The database deletes its chunks with it."""
+def delete_document(document_id: UUID) -> bool:
+    """Delete a document. The database deletes its chunks with it.
+    Returns False if there is no such document."""
     with connect() as db:
-        db.execute("DELETE FROM documents WHERE id = %s", [document_id])
+        deleted = db.execute("DELETE FROM documents WHERE id = %s", [document_id])
+        return deleted.rowcount > 0

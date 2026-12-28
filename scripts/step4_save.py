@@ -12,7 +12,7 @@ path = sys.argv[1] if len(sys.argv) > 1 else "data/handbook.pdf"
 
 store.create_tables()
 document_id, is_new = ingest(path, get_embeddings())
-print("Indexed now." if is_new else "Already indexed, so Voyage was not called.")
+print("Indexed now." if is_new else "Already in the database, so Voyage was not called.")
 
 with store.connect() as db:
     document = db.execute("SELECT * FROM documents WHERE id = %s", [document_id]).fetchone()

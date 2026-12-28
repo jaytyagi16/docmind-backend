@@ -12,7 +12,7 @@ def vector(*start):
 
 def save(filename, *vectors):
     """Save a document with one chunk per vector. The chunk for vector n is on page n."""
-    document_id = store.start_document(filename, filename.ljust(64, "0"))
+    document_id, _ = store.start_document(filename, filename.ljust(64, "0"))
     chunks = [
         Document(
             page_content=f"{filename} chunk {i}",

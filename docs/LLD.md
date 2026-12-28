@@ -2,7 +2,8 @@
 
 DocMind answers questions about uploaded PDFs and cites the page each answer came from.
 
-**Status:** loading, chunking, embedding, saving, search and answers are built. The rest is proposed.
+**Status:** loading, chunking, embedding, saving, search, answers and the API are built. Images, scanned pages,
+headings, the React app and evaluation are proposed.
 [ROADMAP.md](../ROADMAP.md) tracks progress.
 
 ## 1. Scope
@@ -44,7 +45,7 @@ docmind-backend/
   db/schema.sql          tables
   app/
     config.py            settings read from .env
-    models.py            data classes and API schemas
+    models.py            API request and response shapes
     loader.py            PDF -> LangChain Documents
     vision.py            image -> text, using Claude
     chunker.py           Documents -> chunks
@@ -119,9 +120,9 @@ Search returns `Document` objects too. Their `id` is the chunk id, and their met
 | `vision.py` | `describe_image(png) -> str`, `transcribe_page(png) -> str` |
 | `chunker.py` | `chunk_documents(documents, size, overlap) -> list[Document]`, `split_table(markdown, size) -> list[str]` |
 | `embeddings.py` | `get_embeddings() -> Embeddings`, which has LangChain's `embed_documents(texts)` and `embed_query(text)` |
-| `store.py` | `create_tables`, `find_document`, `start_document`, `save_chunks`, `mark_failed`, `list_documents`, `delete_document`, `closest_chunks(vector, k, document_ids)` |
+| `store.py` | `create_tables`, `start_document`, `save_chunks`, `fail_unfinished`, `get_document`, `mark_failed`, `list_documents`, `delete_document`, `closest_chunks(vector, k, document_ids)` |
 | `search.py` | `search(question, embeddings, k, document_ids) -> list[Document]` |
-| `ingestion.py` | `ingest(path, embeddings) -> (document_id, is_new)` |
+| `ingestion.py` | `index_document(document_id, path, embeddings)`, `ingest(path, embeddings) -> (document_id, is_new)` |
 | `qa.py` | `answer(question, embeddings, model, k, document_ids) -> Answer` |
 
 ### 6.1 Loader
@@ -321,7 +322,8 @@ The frontend has one setting, `VITE_API_URL`, the address of the backend.
 ## 10. Security and privacy
 
 - Keys live in `.env`, which Git ignores. They are never logged.
-- Uploaded files are saved under the document id, never under the name the user sent.
+- An uploaded file is saved under a random temporary name, never the name the user sent, and deleted
+  after indexing. Error messages shown to users contain no internal details.
 - All SQL uses parameters.
 - PDF text can contain instructions aimed at the model. The system prompt covers this, and the model
   has no tools, so the worst result is a wrong answer.

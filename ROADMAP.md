@@ -15,7 +15,7 @@ question -> embedding -> closest chunks -> Claude -> answer + page numbers
 | 4 | Save them in pgvector | PostgreSQL, vectors, transactions | Done |
 | 5 | Search | Vector search in SQL, LangChain vector stores | Done |
 | 6 | Answers with page citations | LangChain chat models and messages, Claude citations | Done |
-| 7 | API | FastAPI around the pipeline | |
+| 7 | API | Background tasks, file uploads, CORS, testing an API | Done |
 | 8 | React page, in the `docmind-frontend` repository | Calling the API | |
 | 9 | Evaluation | Measuring search and answers, tuning chunk size | |
 
@@ -42,4 +42,5 @@ Run these from the `docmind-backend` folder.
 3. Why must the question and the chunks use the same embedding model?
 4. Why are all chunks of a PDF saved in one transaction?
 5. Why does finding a close chunk not mean that the answer is in it?
-6. Why does the app look up the page number itself instead of asking Claude for it?
+6. Why does the upload answer before the PDF is indexed?
+7. Why does the app look up the page number itself instead of asking Claude for it?
