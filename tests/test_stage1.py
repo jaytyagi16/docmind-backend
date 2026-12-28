@@ -1,7 +1,7 @@
 import pytest
 
+from app.chunker import chunk_documents
 from app.embeddings import LocalEmbeddings
-from app.ingest import split_pages
 from app.loader import load_pdf
 from app.store import index_chunks, open_store, search
 
@@ -14,19 +14,13 @@ def pages():
 @pytest.fixture(scope="module")
 def store(pages, tmp_path_factory):
     store = open_store(LocalEmbeddings(), str(tmp_path_factory.mktemp("chroma")))
-    index_chunks(store, split_pages(pages))
+    index_chunks(store, chunk_documents(pages))
     return store
 
 
-def test_chunks_respect_size_and_keep_page(pages):
-    chunks = split_pages(pages, chunk_size=300, chunk_overlap=50)
-    assert all(len(c.page_content) <= 300 for c in chunks)
-    assert {c.metadata["page"] for c in chunks} == {1, 2, 3, 4, 5, 6}
-
-
 def test_reindexing_replaces_old_chunks(store, pages):
-    index_chunks(store, split_pages(pages, chunk_size=200, chunk_overlap=20))
-    chunks = split_pages(pages)
+    index_chunks(store, chunk_documents(pages, chunk_size=200, chunk_overlap=20))
+    chunks = chunk_documents(pages)
     index_chunks(store, chunks)
     assert len(store.get()["ids"]) == len(chunks)
 

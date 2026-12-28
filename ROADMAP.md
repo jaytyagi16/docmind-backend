@@ -26,10 +26,12 @@ On another machine, first follow the setup in `README.md`.
 
 Read the files in this order. Each one is short.
 
-1. `app/ingest.py`: a LangChain `Document` is text plus a metadata dictionary.
+1. `app/loader.py`: a LangChain `Document` is text plus a metadata dictionary.
    The page number goes into the metadata here, and that is what makes citations possible later.
-2. `app/embeddings.py`: turns text into 384 numbers. Texts with similar meaning get similar numbers.
-3. `app/store.py`: ChromaDB keeps the text, metadata and vectors on disk and finds the closest vectors.
+2. `app/chunker.py`: splits Documents into smaller ones. Text is cut at the end of a sentence,
+   and a split table repeats its header.
+3. `app/embeddings.py`: turns text into 384 numbers. Texts with similar meaning get similar numbers.
+4. `app/store.py`: ChromaDB keeps the text, metadata and vectors on disk and finds the closest vectors.
 
 Run it:
 
@@ -41,9 +43,9 @@ The handbook never says "vacation"; it says "annual leave". The search still fin
 
 ### Exercises
 
-1. **Chunk size.** Run the same question with small chunks:
-   `.venv/bin/python -m scripts.stage1 "How many vacation days do I get?" 150`.
-   The top result is on the right page but no longer contains the answer, 24 days. Why?
+1. **Chunk size.** Compare `.venv/bin/python -m scripts.step2_chunk 200` with sizes 60 and 800.
+   At which size does a chunk stop making sense when you read it alone? At which size does one
+   chunk cover several topics?
 2. **A question with no answer.** Ask "What is the CEO's name?". You still get three results.
    Compare their distances with a question that has an answer. Could you pick a safe cut-off?
 3. **Write code: filter by file.** Add an optional `source` argument to `search()` in `app/store.py`

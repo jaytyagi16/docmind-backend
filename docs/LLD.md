@@ -105,22 +105,15 @@ That index is approximate, so rerun the evaluation after adding it.
 
 The loader returns LangChain `Document` objects, one per page of text and one per table. Their
 metadata holds `source`, `page` and `type` (`text`, `table` or `image`), and later `heading`.
+The chunker returns smaller `Document` objects with the same metadata plus `chunk_index`.
 
 ```python
-@dataclass
-class Chunk:
-    index: int
-    type: Literal["text", "table", "image"]
-    page: int
-    content: str
-    heading: str | None
-
 @dataclass
 class SearchHit:
     chunk_id: UUID
     document_id: UUID
     filename: str
-    chunk: Chunk
+    chunk: Document
     distance: float         # cosine distance, lower is closer
 ```
 
@@ -130,7 +123,7 @@ class SearchHit:
 |---|---|
 | `loader.py` | `load_pdf(path) -> list[Document]` |
 | `vision.py` | `describe_image(png) -> str`, `transcribe_page(png) -> str` |
-| `chunker.py` | `chunk_documents(documents, size, overlap) -> list[Chunk]`, `split_table(markdown, size) -> list[str]` |
+| `chunker.py` | `chunk_documents(documents, size, overlap) -> list[Document]`, `split_table(markdown, size) -> list[str]` |
 | `embeddings.py` | `embed_documents(texts) -> list[list[float]]`, `embed_query(text) -> list[float]` |
 | `store.py` | `create_document`, `save_chunks`, `mark_failed`, `list_documents`, `delete_document`, `search(vector, k, document_ids)` |
 | `ingestion.py` | `ingest(document_id, path) -> None` |
@@ -153,8 +146,8 @@ Charts drawn as vector shapes are not found in step 4. This is a known gap in ve
 
 | Type | Rule |
 |---|---|
-| Text | Split at paragraphs, then lines, then sentences, then words. 800 characters, 100 overlap. |
-| Table | Keep whole up to 4,000 characters. Above that, split between rows and repeat the header row. |
+| Text | Split at paragraphs, then sentences, then lines, then words. 500 characters at most, up to 100 overlap. |
+| Table | Keep whole up to 500 characters. Above that, split between rows and repeat the header row. A single longer row stays whole. |
 | Image | One description is one chunk. |
 
 - A chunk never crosses a page, so every citation points to one exact page.
@@ -192,8 +185,8 @@ Each hit is sent to Claude as a `search_result` block with citations turned on:
 {
     "type": "search_result",
     "source": str(hit.chunk_id),
-    "title": f"{hit.filename}, page {hit.chunk.page}",
-    "content": [{"type": "text", "text": hit.chunk.content}],
+    "title": f"{hit.filename}, page {hit.chunk.metadata['page']}",
+    "content": [{"type": "text", "text": hit.chunk.page_content}],
     "citations": {"enabled": True},
 }
 ```
@@ -324,7 +317,7 @@ An empty `citations` list means the answer is not backed by the documents. The U
 | `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY`, `DATABASE_URL` | none, required |
 | `CLAUDE_MODEL` | `claude-opus-5-6` |
 | `VOYAGE_MODEL` | `voyage-4` |
-| `CHUNK_SIZE`, `CHUNK_OVERLAP` | 800, 100 |
+| `CHUNK_SIZE`, `CHUNK_OVERLAP` | 500, 100 |
 | `TOP_K` | 4 |
 | `MAX_UPLOAD_MB` | 20 |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` |
@@ -362,7 +355,7 @@ images and some with no answer in the PDF.
 | Citation accuracy | Does it cite the correct page? |
 | No-answer accuracy | Does it admit when the PDF has no answer? |
 
-Compare chunk sizes 400, 800 and 1,200, changing one setting at a time. With 20 questions, one
+Compare chunk sizes 300, 400 and 500, changing one setting at a time. With 20 questions, one
 question is worth 5 points, so treat small differences as noise.
 
 ## 12. Main decisions
